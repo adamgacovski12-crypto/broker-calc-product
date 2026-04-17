@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BrokerCalc — Your Own Branded Finance Calculator</title>
+<style>
+  :root { --navy:#1B2A4A; --orange:#F59E0B; --soft:#E8F0FE; --light:#F5F7FB; --ink:#0F172A; --muted:#64748B; --line:#E2E8F0; --green:#047857; }
+  * { box-sizing:border-box; margin:0; padding:0; }
+  body { font-family:-apple-system,"Segoe UI",Roboto,sans-serif; background:white; color:var(--ink); font-size:16px; line-height:1.6; }
+
+  /* NAV */
+  .topnav { background:var(--navy); padding:14px 32px; display:flex; align-items:center; justify-content:space-between; position:sticky; top:0; z-index:10; }
+  .topnav .logo { color:white; font-size:18px; font-weight:800; letter-spacing:0.5px; }
+  .topnav .logo span { color:var(--orange); }
+  .topnav a { color:rgba(255,255,255,0.8); text-decoration:none; font-size:14px; font-weight:600; padding:8px 16px; border-radius:6px; transition:0.15s; }
+  .topnav a:hover { background:rgba(255,255,255,0.1); color:white; }
+  .topnav .cta { background:var(--orange); color:var(--navy); border-radius:8px; font-weight:700; }
+  .topnav .cta:hover { background:#E8A00A; }
+
+  /* HERO */
+  .hero { background:linear-gradient(135deg,#0F172A 0%,#1E3A5F 100%); color:white; padding:80px 32px; text-align:center; }
+  .hero h1 { font-size:48px; font-weight:800; max-width:700px; margin:0 auto 16px; line-height:1.15; }
+  .hero h1 span { color:var(--orange); }
+  .hero p { font-size:18px; color:rgba(255,255,255,0.7); max-width:560px; margin:0 auto 32px; }
+  .hero .btn { display:inline-block; background:var(--orange); color:var(--navy); padding:16px 36px; border-radius:10px; font-size:16px; font-weight:700; text-decoration:none; transition:0.15s; }
+  .hero .btn:hover { background:#E8A00A; transform:translateY(-1px); }
+  .hero .price { margin-top:12px; font-size:14px; color:rgba(255,255,255,0.5); }
+
+  /* SECTIONS */
+  section { padding:80px 32px; }
+  .container { max-width:960px; margin:0 auto; }
+  .section-title { font-size:14px; text-transform:uppercase; letter-spacing:2px; color:var(--orange); font-weight:700; margin-bottom:8px; }
+  h2 { font-size:36px; font-weight:800; color:var(--navy); margin-bottom:16px; line-height:1.2; }
+  h2 span { color:var(--orange); }
+
+  /* FEATURES */
+  .features { display:grid; grid-template-columns:1fr 1fr 1fr; gap:24px; margin-top:40px; }
+  .feature { background:var(--light); border-radius:12px; padding:28px; border:1px solid var(--line); }
+  .feature .icon { font-size:28px; margin-bottom:12px; }
+  .feature h3 { font-size:17px; font-weight:700; color:var(--navy); margin-bottom:8px; }
+  .feature p { font-size:14px; color:var(--muted); line-height:1.5; }
+
+  /* TABS LIST */
+  .tabs-list { display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-top:32px; }
+  .tab-item { background:white; border:1px solid var(--line); border-radius:10px; padding:16px 20px; display:flex; align-items:center; gap:12px; }
+  .tab-num { background:var(--navy); color:white; width:32px; height:32px; border-radius:8px; display:flex; align-items:center; justify-content:center; font-weight:800; font-size:14px; flex-shrink:0; }
+  .tab-item h4 { font-size:14px; font-weight:700; color:var(--navy); margin-bottom:2px; }
+  .tab-item p { font-size:12px; color:var(--muted); margin:0; }
+
+  /* HOW IT WORKS */
+  .steps { display:grid; grid-template-columns:1fr 1fr 1fr; gap:32px; margin-top:40px; text-align:center; }
+  .step .num { width:48px; height:48px; background:var(--orange); color:var(--navy); border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:20px; font-weight:800; margin:0 auto 16px; }
+  .step h3 { font-size:16px; font-weight:700; color:var(--navy); margin-bottom:8px; }
+  .step p { font-size:14px; color:var(--muted); }
+
+  /* PRICING */
+  .pricing-bg { background:var(--light); }
+  .pricing-card { background:white; border:2px solid var(--navy); border-radius:16px; padding:40px; max-width:420px; margin:32px auto 0; text-align:center; }
+  .pricing-card .price-big { font-size:56px; font-weight:800; color:var(--navy); }
+  .pricing-card .price-big span { font-size:20px; color:var(--muted); font-weight:400; }
+  .pricing-card .once { font-size:14px; color:var(--muted); margin-bottom:24px; }
+  .pricing-card ul { list-style:none; text-align:left; margin-bottom:32px; }
+  .pricing-card li { padding:8px 0; border-bottom:1px solid #F1F5F9; font-size:14px; color:var(--ink); }
+  .pricing-card li::before { content:"✓ "; color:var(--green); font-weight:700; }
+  .pricing-card .btn { display:block; background:var(--navy); color:white; padding:16px; border-radius:10px; font-size:16px; font-weight:700; text-decoration:none; transition:0.15s; }
+  .pricing-card .btn:hover { background:#243758; }
+
+  /* FAQ */
+  .faq { margin-top:40px; }
+  .faq-item { border-bottom:1px solid var(--line); padding:20px 0; }
+  .faq-item h3 { font-size:16px; font-weight:700; color:var(--navy); margin-bottom:8px; cursor:pointer; }
+  .faq-item p { font-size:14px; color:var(--muted); line-height:1.6; }
+
+  /* CTA */
+  .cta-section { background:var(--navy); color:white; text-align:center; }
+  .cta-section h2 { color:white; }
+  .cta-section p { color:rgba(255,255,255,0.7); max-width:500px; margin:0 auto 32px; font-size:16px; }
+  .cta-section .btn { display:inline-block; background:var(--orange); color:var(--navy); padding:16px 40px; border-radius:10px; font-size:16px; font-weight:700; text-decoration:none; }
+
+  footer { background:#0F172A; color:rgba(255,255,255,0.4); text-align:center; padding:24px; font-size:12px; }
+
+  @media (max-width:760px) {
+    .hero h1 { font-size:32px; }
+    h2 { font-size:28px; }
+    .features, .steps { grid-template-columns:1fr; }
+    .tabs-list { grid-template-columns:1fr; }
+    .hero, section { padding:48px 20px; }
+    .topnav { padding:12px 16px; }
+    .topnav .logo { font-size:16px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="topnav">
+  <div class="logo">Broker<span>Calc</span></div>
+  <div>
+    <a href="#features">Features</a>
+    <a href="#pricing" class="cta">Get It Now</a>
+  </div>
+</div>
+
+<div class="hero">
+  <h1>Your Own <span>Branded</span> Finance Calculator</h1>
+  <p>Send clients a link. They see YOUR brand, play with numbers, and call you. Works on every phone. No app, no install, no monthly fee.</p>
+  <a href="#pricing" class="btn">Get BrokerCalc — $199</a>
+  <div class="price">One-time payment. Yours forever. No subscriptions.</div>
+</div>
+
+<section id="features">
+  <div class="container">
+    <div class="section-title">Why Brokers Love It</div>
+    <h2>Stop emailing spreadsheets. <span>Start closing faster.</span></h2>
+
+    <div class="features">
+      <div class="feature">
+        <div class="icon">📱</div>
+        <h3>Works on Every Phone</h3>
+        <p>Client opens the link on their iPhone, Android, desktop — instant calculator. No app download, no "enable macros" nonsense.</p>
+      </div>
+      <div class="feature">
+        <div class="icon">🏷️</div>
+        <h3>Your Brand, Not Ours</h3>
+        <p>Your business name, phone number, colours, and contact details. Clients see YOU, not a generic tool. Built-in branding panel.</p>
+      </div>
+      <div class="feature">
+        <div class="icon">⚡</div>
+        <h3>Instant Quotes</h3>
+        <p>Client calls: "what's the monthly on a $60k ute?" You text them the link. They have the answer in 10 seconds. You look professional.</p>
+      </div>
+      <div class="feature">
+        <div class="icon">🔄</div>
+        <h3>Advance & Arrears</h3>
+        <p>Every calculator supports both payment structures. Match your lender's terms exactly — no guessing, no manual adjustments.</p>
+      </div>
+      <div class="feature">
+        <div class="icon">📊</div>
+        <h3>12 Calculators in One</h3>
+        <p>Chattel mortgage, finance lease, lender comparison, repayment matrix, scenario builder, amortisation, affordability, and more.</p>
+      </div>
+      <div class="feature">
+        <div class="icon">💰</div>
+        <h3>Broker Income Built In</h3>
+        <p>Buy rate vs customer rate, origination fees, lender commission, rate spread income — see your total deal income instantly. Hidden from clients.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section style="background:var(--light)">
+  <div class="container">
+    <div class="section-title">What's Included</div>
+    <h2>12 Calculators. <span>One File.</span></h2>
+    <div class="tabs-list">
+      <div class="tab-item"><div class="tab-num">1</div><div><h4>Chattel Mortgage</h4><p>Buy rate, customer rate, GST-inclusive, structured payments, lump sums</p></div></div>
+      <div class="tab-item"><div class="tab-num">2</div><div><h4>Finance Lease</h4><p>Residual %, GST on each repayment, ATO guidelines</p></div></div>
+      <div class="tab-item"><div class="tab-num">3</div><div><h4>Lender Comparison</h4><p>6 lenders side-by-side, lowest rate highlighted</p></div></div>
+      <div class="tab-item"><div class="tab-num">4</div><div><h4>Repayment Matrix</h4><p>Rate vs term table, scales to any loan amount</p></div></div>
+      <div class="tab-item"><div class="tab-num">5</div><div><h4>Comparison Rate</h4><p>All fees included, ASIC-style approximation</p></div></div>
+      <div class="tab-item"><div class="tab-num">6</div><div><h4>Broker Income</h4><p>Origination, commission, trail, pipeline projections</p></div></div>
+      <div class="tab-item"><div class="tab-num">7</div><div><h4>Quote Sheet</h4><p>Client-ready, printable quote with disclaimer</p></div></div>
+      <div class="tab-item"><div class="tab-num">8</div><div><h4>Scenario Compare</h4><p>"What if 48 months instead?" — 5 scenarios side by side</p></div></div>
+      <div class="tab-item"><div class="tab-num">9</div><div><h4>Amortisation</h4><p>Full month-by-month schedule with lump sum support</p></div></div>
+      <div class="tab-item"><div class="tab-num">10</div><div><h4>Early Payout</h4><p>Outstanding balance at any month, interest saved</p></div></div>
+      <div class="tab-item"><div class="tab-num">11</div><div><h4>Balloon Refinance</h4><p>Residual due? See the refi cost instantly</p></div></div>
+      <div class="tab-item"><div class="tab-num">12</div><div><h4>Affordability</h4><p>DSR check, max loan amount, verdict</p></div></div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="container">
+    <div class="section-title">How It Works</div>
+    <h2>Up and running in <span>5 minutes</span></h2>
+    <div class="steps">
+      <div class="step">
+        <div class="num">1</div>
+        <h3>Buy & Download</h3>
+        <p>One HTML file. No install, no software, no dependencies. Works forever.</p>
+      </div>
+      <div class="step">
+        <div class="num">2</div>
+        <h3>Add Your Brand</h3>
+        <p>Open settings, type your business name, phone, colours. Saves automatically.</p>
+      </div>
+      <div class="step">
+        <div class="num">3</div>
+        <h3>Send to Clients</h3>
+        <p>Host on your website, email it, or text the link. Clients open it on any device.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="pricing-bg" id="pricing">
+  <div class="container">
+    <div class="section-title">Pricing</div>
+    <h2>One price. <span>Yours forever.</span></h2>
+    <div class="pricing-card">
+      <div class="price-big">$199 <span>AUD</span></div>
+      <div class="once">One-time payment. No monthly fees. No subscriptions. No limits.</div>
+      <ul>
+        <li>12 calculators (chattel, lease, comparison, amortisation + more)</li>
+        <li>Advance & arrears on every calculator</li>
+        <li>Buy rate / customer rate / broker income</li>
+        <li>Structured lump sum payments</li>
+        <li>GST-inclusive throughout</li>
+        <li>Built-in branding customisation</li>
+        <li>Works on iPhone, Android, desktop</li>
+        <li>Single HTML file — host anywhere</li>
+        <li>Client-facing mode (hides broker income)</li>
+        <li>Quote sheet with print-to-PDF</li>
+        <li>Free updates for 12 months</li>
+        <li>Australian tax rates & compliance</li>
+      </ul>
+      <a href="mailto:adamgacovski12@gmail.com?subject=BrokerCalc%20Purchase&body=I%27d%20like%20to%20purchase%20BrokerCalc.%20Please%20send%20payment%20details." class="btn">Buy Now — $199</a>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="container">
+    <div class="section-title">FAQ</div>
+    <h2>Questions</h2>
+    <div class="faq">
+      <div class="faq-item">
+        <h3>Do I need any software to use it?</h3>
+        <p>No. It's a single HTML file that opens in any web browser — Chrome, Safari, Edge, Firefox. No Excel, no macros, no plugins.</p>
+      </div>
+      <div class="faq-item">
+        <h3>Can my clients see my broker income / commission?</h3>
+        <p>No. The client-facing view hides all broker income, buy rate, and commission fields. They only see what they need to see.</p>
+      </div>
+      <div class="faq-item">
+        <h3>How do I host it for clients?</h3>
+        <p>Upload the HTML file to your website, use a free service like GitHub Pages or Netlify, or simply email the file directly. Your clients double-click to open.</p>
+      </div>
+      <div class="faq-item">
+        <h3>Is it accurate?</h3>
+        <p>All calculations use standard PMT/RATE formulas identical to Excel. Supports advance and arrears payment structures, GST-inclusive pricing, and Australian tax rates.</p>
+      </div>
+      <div class="faq-item">
+        <h3>Can I use it for multiple clients?</h3>
+        <p>Unlimited use. One purchase covers your entire business. No per-client fees, no usage limits.</p>
+      </div>
+      <div class="faq-item">
+        <h3>What if I need changes?</h3>
+        <p>It's an HTML file — any web developer can modify it, or contact us for custom adjustments. Free updates for 12 months included.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="cta-section">
+  <div class="container">
+    <h2>Stop quoting off spreadsheets.</h2>
+    <p>Your clients expect better. Give them a tool they can use on their phone — with your brand on it.</p>
+    <a href="mailto:adamgacovski12@gmail.com?subject=BrokerCalc%20Purchase&body=I%27d%20like%20to%20purchase%20BrokerCalc.%20Please%20send%20payment%20details." class="btn">Get BrokerCalc — $199</a>
+  </div>
+</section>
+
+<footer>
+  BrokerCalc — Asset Finance Calculator for Australian Brokers.
+</footer>
+
+</body>
+</html>
